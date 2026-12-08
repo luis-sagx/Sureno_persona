@@ -4,7 +4,7 @@ on:
   push:
     branches: [dev-luis, main]
   pull_request:
-    branches: [pruebas]
+    branches: [pruebas, main]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,9 @@ jobs:
 
       - name: Pruebas unitarias y cobertura de PersonaService
         run: npm run test:unit -- --coverage --collectCoverageFrom=src/persona/persona.service.ts
+
+      - name: Pruebas unitarias y cobertura de RolService
+        run: npm run test:unit -- --coverage --collectCoverageFrom=src/rol/rol.service.ts
 
       - name: Compilar backend NestJS
         run: npm run build
