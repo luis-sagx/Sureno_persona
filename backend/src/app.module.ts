@@ -1,3 +1,4 @@
+import { AuthModule } from './auth/auth.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -5,7 +6,7 @@ import { PersonaModule } from './persona/persona.module';
 import { RolesModule } from './roles/roles.module';
 
 @Module({
-  imports: [
+  imports: [AuthModule,
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -13,9 +14,9 @@ import { RolesModule } from './roles/roles.module';
         type: 'postgres' as const,
         host: config.get<string>('DB_HOST', 'localhost'),
         port: config.get<number>('DB_PORT', 5434),
-        username: config.get<string>('POSTGRES_USER', 'biblioteca'),
+        username: config.get<string>('DB_USER') ?? config.get<string>('POSTGRES_USER', 'biblioteca'),
         password: config.get<string>('POSTGRES_PASSWORD'),
-        database: config.get<string>('POSTGRES_DB', 'biblioteca_db'),
+        database: config.get<string>('DB_NAME') ?? config.get<string>('POSTGRES_DB', 'biblioteca_db'),
         autoLoadEntities: true,
         synchronize: false,
       }),

@@ -4,3 +4,9 @@ dist/
 coverage/
 *.log
 .DS_Store
+
+lab04-kit/
+
+*.lab04.bak
+
+backend/coverage/

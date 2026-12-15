@@ -35,7 +35,7 @@ jobs:
         run: npm run test:unit -- --coverage --collectCoverageFrom=src/persona/persona.service.ts
 
       - name: Pruebas unitarias y cobertura de RolService
-        run: npm run test:unit -- --coverage --collectCoverageFrom=src/rol/rol.service.ts
+        run: npm run test:unit -- --coverage --collectCoverageFrom=src/roles/roles.service.ts
 
       - name: Compilar backend NestJS
         run: npm run build
@@ -90,3 +90,80 @@ jobs:
 
       - name: Ejecutar pruebas de integracion
         run: npm run test:integration
+
+  integrar-auth:
+    needs: integracion-postgresql
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5433'
+      DB_USER: biblioteca
+      DB_NAME: biblioteca_test
+      DB_TEST_PASSWORD: ${{ secrets.DB_TEST_PASSWORD || 'ci_auth_test_password' }}
+      POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD || 'ci_auth_test_password' }}
+      PGPASSWORD: ${{ secrets.DB_TEST_PASSWORD || 'ci_auth_test_password' }}
+      JWT_SECRET: ci_jwt_exclusivo_para_pruebas_2026
+      OTP_PEPPER: ci_otp_exclusivo_para_pruebas_2026
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: biblioteca
+          POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD || 'ci_auth_test_password' }}
+          POSTGRES_DB: biblioteca_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U biblioteca -d biblioteca_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'backend/package-lock.json'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar cliente PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Preparar esquema de identidad para E2E
+        run: |
+          sed \
+            -e '/^\\restrict[[:space:]]/d' \
+            -e '/^\\unrestrict[[:space:]]/d' \
+            ../database/01_schema.sql > "$RUNNER_TEMP/lab04-schema.sql"
+          psql \
+            --host "$DB_HOST" \
+            --port "$DB_PORT" \
+            --username "$DB_USER" \
+            --dbname "$DB_NAME" \
+            --set ON_ERROR_STOP=1 \
+            --file "$RUNNER_TEMP/lab04-schema.sql"
+          psql \
+            --host "$DB_HOST" \
+            --port "$DB_PORT" \
+            --username "$DB_USER" \
+            --dbname "$DB_NAME" \
+            --set ON_ERROR_STOP=1 \
+            --file ../database/02_auth.sql
+
+      - name: Ejecutar pruebas E2E de identidad
+        run: npm run test:e2e:lab04
