@@ -10,7 +10,6 @@ import { VerificarDto } from './dto/verificar.dto';
 import { AuthService } from './auth.service';
 import { MailService } from './mail.service';
 import { Usuario } from './entities/usuario.entity';
-import { UsuarioRol } from './entities/usuario-rol.entity';
 import { VerificacionUsuario } from './entities/verificacion-usuario.entity';
 
 describe('AuthService', () => {
@@ -18,20 +17,20 @@ describe('AuthService', () => {
     nombres: 'Ana', apellidos: 'Sur', identificacion: 'ID-1', correo: 'ana@test.local',
     username: 'ana', password: 'ClaveSegura2026!',
   };
-  let manager: any;
-  let db: any;
-  let users: any;
-  let jwt: any;
-  let codigo: any;
-  let mail: any;
+  let manager: Record<string, jest.Mock>;
+  let db: Record<string, jest.Mock>;
+  let users: Record<string, jest.Mock>;
+  let jwt: Record<string, jest.Mock>;
+  let codigo: Record<string, jest.Mock>;
+  let mail: Record<string, jest.Mock>;
   let service: AuthService;
 
   beforeEach(() => {
     manager = {
       findOne: jest.fn().mockResolvedValue(null),
       query: jest.fn().mockResolvedValue([{ id_rol: 'role-1' }]),
-      create: jest.fn((_entity, value) => ({ ...value })),
-      save: jest.fn(async (entity, value) => {
+      create: jest.fn((_entity: unknown, value: Record<string, unknown>) => ({ ...value })),
+      save: jest.fn(async (entity: unknown, value: Record<string, unknown>) => {
         if (entity === Persona) return { ...value, id_persona: 'persona-1' };
         if (entity === Usuario) return { ...value, id_usuario: 'usuario-1' };
         return value;
@@ -40,7 +39,7 @@ describe('AuthService', () => {
       getRepository: jest.fn(),
     };
     db = {
-      transaction: jest.fn((operation) => operation(manager)),
+      transaction: jest.fn((operation: (transactionManager: Record<string, jest.Mock>) => unknown) => operation(manager)),
       query: jest.fn().mockResolvedValue([{ username: 'ana' }]),
     };
     users = { findOneBy: jest.fn() };
@@ -52,11 +51,11 @@ describe('AuthService', () => {
     };
     mail = { enviarCodigo: jest.fn().mockResolvedValue(undefined) };
     service = new AuthService(
-      db as DataSource,
-      users as Repository<Usuario>,
-      jwt as JwtService,
-      codigo as CodigoService,
-      mail as MailService,
+      db as unknown as DataSource,
+      users as unknown as Repository<Usuario>,
+      jwt as unknown as JwtService,
+      codigo as unknown as CodigoService,
+      mail as unknown as MailService,
     );
   });
 

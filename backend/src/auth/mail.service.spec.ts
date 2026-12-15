@@ -11,7 +11,8 @@ describe('MailService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     config.get.mockReturnValue(undefined);
-    createTransport = jest.spyOn(nodemailer, 'createTransport').mockReturnValue(transport as any);
+    createTransport = jest.spyOn(nodemailer, 'createTransport')
+      .mockReturnValue(transport as unknown as nodemailer.Transporter);
     service = new MailService(config as unknown as ConfigService);
   });
 

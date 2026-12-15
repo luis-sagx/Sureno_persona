@@ -1,5 +1,7 @@
 import { PersonaController } from './persona.controller';
 import { PersonaService } from './persona.service';
+import { CreatePersonaDto } from './dto/create-persona.dto';
+import { UpdatePersonaDto } from './dto/update-persona.dto';
 
 describe('PersonaController', () => {
   it('delegates CRUD operations to PersonaService', async () => {
@@ -11,8 +13,10 @@ describe('PersonaController', () => {
       remove: jest.fn().mockResolvedValue(undefined),
     };
     const controller = new PersonaController(service as unknown as PersonaService);
-    const createDto = { nombres: 'Ana' } as any;
-    const updateDto = { apellidos: 'Sur' } as any;
+    const createDto: CreatePersonaDto = {
+      nombres: 'Ana', apellidos: 'Sur', identificacion: 'ID-1', correo: 'ana@test.local',
+    };
+    const updateDto: UpdatePersonaDto = { apellidos: 'Sur' };
 
     await expect(controller.create(createDto)).resolves.toEqual({ id_persona: 'p1' });
     await expect(controller.findAll()).resolves.toEqual([]);
